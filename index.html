@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Econ exam countdown</title>
+<meta name="claude:search" content="A study dashboard for a 100-question multiple-choice economics exam on January 25, 2027. It shows today's task on a 28-day route map, runs a 30-question diagnostic with sure, unsure or guess ratings, scores 16 topics, and lists wrong answers to retry with a hint. White page with metro-style coloured lines. Also known as a revision planner, study tracker or quiz app.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0b0b0c,#f3f4f6);--soft:light-dark(#f0f0ee,#1b2028);--mute:light-dark(#55585e,#aab0ba);--line:light-dark(#cfcfcb,#39404b);--red:light-dark(#d81f19,#ff6a63);--blue:light-dark(#0a50e0,#6ea0ff);--amber:#ffb400;--green:light-dark(#008348,#35c983);--on:light-dark(#fff,#0b0b0c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1120px;margin:auto;padding:0 max(16px,4vw)}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;font-weight:800;margin:0;letter-spacing:-.02em}
+h2{font-size:26px;line-height:1.15;font-weight:800;margin:0 0 6px}
+h3{font-size:22px;line-height:1.2;font-weight:800;margin:0 0 8px}
+p{margin:0 0 10px;max-width:68ch}.m{color:var(--mute)}small{font-size:14px}
+header{padding:28px 0 18px;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:end;justify-content:space-between}
+section{padding:30px 0;border-top:3px solid var(--ink)}
+button{font:600 16px Figtree,system-ui,sans-serif;min-height:44px;padding:8px 18px;border-radius:22px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--ink);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;padding-bottom:34px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.wk{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:0 0 12px}
+.wk::before{content:"";position:absolute;left:7.14%;right:7.14%;top:19px;height:8px;background:var(--c);border-radius:4px}
+.st{position:relative;border:0;background:none;padding:0;min-height:64px;border-radius:8px;font-size:13px;display:grid;justify-items:center;align-content:start;gap:2px}
+.st i{width:30px;height:30px;margin-top:8px;border-radius:50%;border:5px solid var(--c);background:var(--bg);display:grid;place-items:center;font:800 14px Figtree;color:var(--ink)}
+.st.e i{border-radius:8px}.st.d i{background:var(--c);color:var(--on)}.wk:nth-child(3) .st.d i{color:#0b0b0c}
+.st.s{background:var(--soft)}.st.t span{font-weight:800;text-decoration:underline;text-underline-offset:3px}
+#day{background:var(--soft);padding:24px;border-radius:14px}
+.tag{font-weight:600;margin:0 0 6px}
+#clock{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+.bar{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.6fr) 96px;gap:12px;align-items:center;padding:7px 0}
+.tr{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.tr b{display:block;height:100%;border-radius:6px}
+#q{max-width:760px}.prog{height:8px;background:var(--soft);border-radius:4px;margin:0 0 18px;overflow:hidden}.prog b{display:block;height:100%;background:var(--blue)}
+.op{display:block;width:100%;text-align:left;border-radius:12px;margin:0 0 10px;font-weight:400;padding:12px 16px}
+.op.on{background:var(--ink);color:var(--bg)}.op.ok{border-color:var(--green);border-width:3px}.op.no{opacity:.6;text-decoration:line-through}
+.miss{border-bottom:1px solid var(--line);padding:16px 0}.miss:last-child{border:0}
+.big{font-size:44px;font-weight:800;line-height:1}
+#msg{font-weight:600}
+textarea{width:100%;max-width:760px;font:16px Figtree,system-ui,sans-serif;padding:12px;border:2px solid var(--ink);border-radius:12px;background:var(--bg);color:var(--ink)}
+</style></head><body>
+<div class="w">
+<header><h1 id="ttl">Econ exam countdown</h1><p id="msg" class="m" role="status">Loading your progress…</p></header>
+<div class="two"><div id="map" aria-label="28-day plan"></div><div id="day"></div></div>
+<section id="quiz"><h2>Diagnostic</h2><div id="q"></div></section>
+<section><h2>Topic scores</h2><p class="m" id="tnote"></p><div id="top"></div></section>
+<section><h2>Sure but wrong</h2><p class="m">Fix these first. You felt certain, so you wouldn't have gone back to check them.</p><div id="sbw"></div></section>
+<section><h2>Other misses</h2><div id="oth"></div></section>
+<section id="move" hidden><h2>Move your progress</h2><p>Your progress saves by itself in this browser. To use another device or browser, copy your code here, then paste it there. Paste it in the chat too if you want your plan reordered.</p><div class="row"><button class="go" id="cp">Copy my progress</button></div><p style="margin:18px 0 6px"><label for="code"><b>Load progress from another device</b></label></p><textarea id="code" rows="3" spellcheck="false" placeholder="Paste your code"></textarea><div class="row" style="margin-top:10px"><button id="ld">Load progress</button></div><p id="mv" role="status" style="margin-top:10px"></p></section>
+<section><h2>Is it working?</h2><p>On Sundays you answer new questions on topics you haven't seen for about a week.</p><p><b>80% or more:</b> the spacing is working.<br><b>60 to 79%:</b> that topic comes back sooner.<br><b>Under 60%:</b> it gets taught again a different way.</p><p class="m">If you miss one day, don't double up: do the next day as normal and the missed topic moves to Sunday. If you miss two or more, do only 5 old questions a day until Sunday.</p></section>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const T={ds:'Demand, supply, equilibrium',base:'Scarcity, possibilities curve, surplus',ped:'Price elasticity and revenue',els:'Income and supply elasticity',tax:'Taxes and subsidies',ctl:'Price controls, regulation',neg:'Negative externalities',pos:'Positive externalities',pub:'Common pool and public goods',info:'Asymmetric information',pc:'Costs, profit, perfect competition',mon:'Monopoly, natural monopoly',oli:'Oligopoly, collusion',mc:'Monopolistic competition',beh:'Chapter 6: rational behaviour',eq:'Chapter 15: equity'};
+// Plan: [topic, method, what to do, minutes]
+const P=[
+['All 4 units','Brain dump','5 minutes per unit, no notes: write and draw everything you remember. Then send photos in the chat.',20],
+['All 4 units','Diagnostic','Answer the 30 questions below. Mark each one sure, unsure or guess.',30],
+['Demand, supply, equilibrium','Draw from the base','Shift or movement? Work through 10 quick cases.',20],
+['Scarcity, production possibilities curve, surplus, efficiency','Guess first','Short holiday session: guess, learn, one worked example.',15],
+['Everything so far','Mixed review','20 mixed questions, then redo your misses.',60],
+['Weakest so far','Error twins','New versions of your misses, then catch up on anything you skipped.',60],
+['Price elasticity of demand, revenue','Guess first','5 calculations, then 5 "raise or cut the price?" questions.',20],
+['Income elasticity, supply elasticity, commodities','Guess first','Sort goods by elasticity, then 5 calculations.',20],
+['Indirect taxes, subsidies','Draw from the base','Draw both graphs. Find who pays and the government revenue.',25],
+['Price ceilings and floors, direct provision, regulation','Kill the wrong options','2 graphs, then 8 questions. Say why each wrong option is wrong.',20],
+['Negative externalities','Draw from the base','Draw the production and consumption graphs.',25],
+['Chapter 6 and nudges, then Units 1 to 3 and negative externalities','Mixed review','15 minutes on whether people and firms act rationally, then 30 mixed questions.',60],
+['Weakest so far','Error twins','Week 1 check on topics you have not seen for a week, then catch-up.',60],
+['Positive externalities, merit and demerit goods','Draw from the base','Draw all 4 externality graphs side by side.',20],
+['Common pool resources, public goods','Guess first','Sort goods by rivalry and excludability.',20],
+['Asymmetric information','Kill the wrong options','Adverse selection, moral hazard or principal-agent? Sort the cases.',20],
+['Costs, profit, perfect competition','Draw from the base','Draw the short-run and long-run graphs.',25],
+['Monopoly, natural monopoly','Draw from the base','Profit, welfare loss, and why the government steps in.',25],
+['Chapter 15, then everything so far','Mixed review','15 minutes on why markets do not share income equally, then 40 mixed questions.',60],
+['Everything so far','Half mock','50 questions in 40 minutes, then catch-up.',60],
+['Oligopoly, collusion, game theory','Guess first','Payoff tables and concentration ratios.',20],
+['Monopolistic competition, all 4 structures','Draw from the base','Fill in a blank comparison table from memory.',25],
+['Buffer day','Catch-up','Do missed topics. If there are none, rest.',20],
+['Units 1 to 3','Hard mix','15 questions set above exam level.',20],
+['Unit 4','Hard mix','15 questions set above exam level.',20],
+['Everything','Full mock','100 hard questions in 75 minutes. Skip anything over a minute and come back.',90],
+['Last misses only','Error twins','30 minutes, then stop and sleep.',30],
+['Exam day','Graphs only','Glance at your graphs for 5 minutes. Learn nothing new.',5]];
+// Diagnostic: o[0] is always the correct option; options are shuffled for display
+const Q=[
+{i:'ds1',t:'ds',q:'The price of coffee beans rises. What happens in the market for lattes?',o:['Supply shifts left, and there is a movement along the demand curve','Demand shifts left, and there is a movement along the supply curve','Supply and demand both shift left','Supply shifts right and the price of lattes rises'],h:'Are beans a cost for the seller, or something buyers directly choose?',w:'Beans are a cost of production, so supply shifts left. The latte price rises, which moves buyers along the same demand curve. A change in a good\'s own price never shifts its demand.'},
+{i:'tax1',t:'tax',q:'The government adds a $2 per-unit indirect tax on soda. How do you show this on the graph?',o:['Supply shifts up by $2 and demand stays where it is','Demand shifts down by $2 and supply stays where it is','Supply shifts up by $2 and demand shifts left','Supply shifts down by $2 and demand stays where it is'],h:'The tax raises the firm\'s cost of selling each unit. Which single curve shows costs?',w:'The tax adds $2 to the cost of every unit, so supply moves up by $2. People buy less because the price rises, which is a movement along demand, not a shift.'},
+{i:'info1',t:'info',q:'After buying full phone insurance, Maya stops using a case. What is this an example of?',o:['Moral hazard','Adverse selection','The principal-agent problem','Signalling'],h:'Did the hidden problem start before or after the deal was made?',w:'Moral hazard is riskier behaviour after the deal, because someone else pays. Adverse selection is hidden information before the deal.'},
+{i:'ped1',t:'ped',q:'A price rises from $8 to $10. Quantity demanded falls from 400 to 340. What is the price elasticity of demand?',o:['0.60, inelastic','1.67, elastic','0.60, elastic','1.67, inelastic'],h:'Quantity reacts to price. Which percentage change goes on top?',w:'Price rose 25% and quantity fell 15%. 15 ÷ 25 = 0.60. Below 1 is inelastic. Getting 1.67 means the fraction was upside down.'},
+{i:'neg1',t:'neg',q:'A steel plant pollutes a river and nobody intervenes. Compared with the social optimum, the market produces:',o:['Too much, because marginal social cost is above marginal private cost','Too little, because marginal social cost is above marginal private cost','Too much, because marginal social benefit is above marginal private benefit','The right amount, because supply equals demand'],h:'The plant ignores part of the cost. Would that make it produce more or less?',w:'The plant only counts its private cost. The true social cost is higher, so it produces past the point where social cost equals social benefit.'},
+{i:'mon1',t:'mon',q:'Why is a monopolist\'s marginal revenue below its price?',o:['To sell one more unit, it must lower the price on all units','It chooses a lower marginal revenue to maximise profit','Its marginal cost rises as output rises','New firms enter and push the price down'],h:'Picture selling one more unit. What happens to the price of the units you were already selling?',w:'The extra unit brings in its price, minus the money lost by charging less on every earlier unit. That holds whatever the firm\'s goal is, so it isn\'t a choice about profit.'},
+{i:'pub1',t:'pub',q:'Fish in the open ocean are:',o:['Rivalrous and non-excludable','Non-rivalrous and non-excludable','Rivalrous and excludable','Non-rivalrous and excludable'],h:'Ask two questions. If I catch a fish, can you still catch it? Can anyone stop me fishing?',w:'One person\'s catch leaves less for others (rivalrous), and it is hard to keep people out (non-excludable). That makes it a common pool resource. A public good is non-rivalrous too.'},
+{i:'els1',t:'els',q:'Incomes rise 10% and demand for instant noodles falls 4%. What is the income elasticity of demand?',o:['−0.4, an inferior good','+0.4, a normal good','−2.5, an inferior good','−0.4, a normal good'],h:'With income elasticity, the sign matters. What does it mean to buy less when you are richer?',w:'−4 ÷ 10 = −0.4. A negative sign means people buy less as income rises, so it is an inferior good. −2.5 comes from flipping the fraction.'},
+{i:'oli1',t:'oli',q:'Three airlines never sign an agreement, but they always match the price set by the largest one. This is:',o:['Tacit collusion','A formal cartel','Non-price competition','Perfect competition'],h:'They act together without any contract. Is that open or informal?',w:'Following a price leader without an agreement is tacit (informal) collusion. A cartel needs a formal agreement. They are matching prices, so it isn\'t non-price competition.'},
+{i:'base1',t:'base',q:'An economy is producing at a point inside its production possibilities curve. This shows:',o:['Some resources are unemployed or used inefficiently','The economy has grown','The point can\'t be reached with current resources','There is no scarcity'],h:'Being on the curve means everything is fully used. What does being inside it mean?',w:'Inside the curve, more could be made with the same resources. Points outside can\'t be reached yet, and growth shifts the whole curve outward.'},
+{i:'ctl1',t:'ctl',q:'A rent ceiling is set below equilibrium. At that rent, tenants want 70,000 homes and landlords offer 40,000. How many homes are rented?',o:['40,000','70,000','30,000','55,000'],h:'You can only rent a home that someone is offering.',w:'The short side of the market decides, so 40,000 homes are rented. The 30,000 gap is the shortage.'},
+{i:'pc1',t:'pc',q:'Firms in perfect competition are making abnormal profit. What happens in the long run?',o:['New firms enter, market supply rises and price falls until profit is normal','Barriers to entry keep the abnormal profit in place','Each firm raises its price to earn more','Firms leave, and price rises further'],h:'Profit attracts new firms, and nothing stops them entering. What does that do to market supply?',w:'With free entry, new firms shift market supply right. Price falls until only normal profit is left. Barriers belong to monopoly, and these firms are price takers.'},
+{i:'pos1',t:'pos',q:'With no government action, how many people get a flu vaccine compared with the social optimum?',o:['Too few, because marginal social benefit is above marginal private benefit','Too many, because marginal social benefit is above marginal private benefit','Too few, because marginal social cost is above marginal private cost','The optimal number, because each person weighs up their own benefit'],h:'Your vaccine protects other people too. Do you count that when you decide?',w:'People only count their own benefit. The benefit to others is ignored, so the market gives too few vaccinations.'},
+{i:'mc1',t:'mc',q:'In long-run equilibrium, a firm in monopolistic competition has:',o:['Price equal to average cost, but above marginal cost','Price equal to marginal cost, at minimum average cost','Price above average cost, giving abnormal profit','Price below average cost, giving a permanent loss'],h:'Entry is easy, so what happens to abnormal profit? And does demand still slope down?',w:'Easy entry removes abnormal profit, so price equals average cost. Demand still slopes down, so price stays above marginal cost and output is below the minimum of average cost.'},
+{i:'tax2',t:'tax',q:'After a $3 per-unit tax, the price buyers pay rises from $10 to $12, and 500 units are sold. How much of the tax revenue comes from consumers?',o:['$1,000','$1,500','$500','$6,000'],h:'How much more does each buyer pay than before the tax?',w:'Consumers pay $2 more on 500 units, which is $1,000. Total revenue is $3 × 500 = $1,500. Producers pay the other $500.'},
+{i:'ds2',t:'ds',q:'Demand and supply both increase at the same time. What can you say for certain?',o:['Quantity rises, but the change in price is uncertain','Price rises, but the change in quantity is uncertain','Both price and quantity rise','Quantity stays the same and price falls'],h:'Draw each shift separately. Which result do both shifts agree on?',w:'Both shifts raise quantity. Higher demand pushes price up and higher supply pushes it down, so price depends on which shift is bigger.'},
+{i:'beh1',t:'beh',q:'A cafeteria puts fruit at eye level. Prices don\'t change and nothing is banned. This is:',o:['A nudge','An indirect tax','Command and control','A subsidy'],h:'People are still completely free to choose, and prices are the same.',w:'A nudge changes how choices are presented without banning anything or changing prices. It works because people don\'t always choose in a fully rational way.'},
+{i:'neg2',t:'neg',q:'Second-hand smoke harms people nearby. How does this consumption externality appear on a graph?',o:['Marginal social benefit is below marginal private benefit','Marginal social cost is above marginal private cost','Marginal social benefit is above marginal private benefit','Marginal social cost is below marginal private cost'],h:'The harm comes from using the product, not making it. Which side of the graph is about using it?',w:'A consumption externality shows on the benefit side. Smoking harms others, so its social benefit is below the smoker\'s private benefit. The cost side is for production externalities.'},
+{i:'ped2',t:'ped',q:'A cinema\'s price elasticity of demand is 1.8, and it wants more revenue. It should:',o:['Cut the price, because quantity rises by a larger percentage','Raise the price, because each ticket earns more','Raise the price, because demand is inelastic','Keep the price, because revenue is already at its highest'],h:'Is 1.8 above or below 1? So do customers react a lot or a little?',w:'Above 1 is elastic. A price cut raises quantity by a larger percentage than the price falls, so revenue rises. Revenue peaks where elasticity equals 1.'},
+{i:'info2',t:'info',q:'A used-car seller offers a 2-year warranty to prove the car is good. This is:',o:['Signalling','Screening','Moral hazard','Government regulation'],h:'Who is acting here: the side that knows more, or the side that knows less?',w:'The informed side sending out proof is signalling. Screening is when the uninformed side, here the buyer, gets the information out.'},
+{i:'mon2',t:'mon',q:'A natural monopoly is forced to charge a price equal to marginal cost. What happens?',o:['It makes a loss, because average cost is above marginal cost','It makes normal profit, because price equals average cost','It makes abnormal profit, because it has no rivals','It becomes a perfectly competitive firm'],h:'Average cost is still falling. So is marginal cost above it or below it?',w:'While average cost is falling, marginal cost is below it. A price equal to marginal cost doesn\'t cover average cost, so the firm needs a subsidy or a different rule.'},
+{i:'els2',t:'els',q:'Why is the supply of wheat usually more price inelastic than the supply of T-shirts?',o:['Output can\'t rise quickly, because crops need a growing season','Wheat is a necessity with few substitutes','Wheat farmers have a lot of spare capacity','Wheat takes up a small share of people\'s income'],h:'Two of these options are about buyers. The question is about sellers.',w:'Supply elasticity depends on how fast producers can respond. Necessity and share of income affect demand elasticity. Spare capacity would make supply more elastic.'},
+{i:'pc2',t:'pc',q:'A shop earns $100,000 in revenue. Its explicit costs are $60,000 and its implicit costs are $25,000. Which is correct?',o:['Its economic profit is $15,000','Its economic profit is $40,000','Its accounting profit is $15,000','Its economic profit is $75,000'],h:'Economists count opportunity cost. Accountants only count money that actually leaves.',w:'Economic profit subtracts both costs: 100 − 60 − 25 = 15, so $15,000. Accounting profit subtracts only explicit costs, which gives $40,000.'},
+{i:'pos2',t:'pos',q:'One firm\'s research also helps other firms for free. On the graph for this production externality:',o:['Marginal social cost is below marginal private cost','Marginal social cost is above marginal private cost','Marginal social benefit is below marginal private benefit','Marginal private cost equals marginal social cost'],h:'It is about production, so look at the cost curves. Does society face more cost than the firm, or less?',w:'A positive production externality means the true cost to society is lower than the firm\'s own cost, so too little research is done.'},
+{i:'oli2',t:'oli',q:'Two firms each choose a high or low price. Both high: $10m each. Both low: $6m each. If only one goes low, it earns $14m and the other earns $3m. With no agreement, what is the likely result?',o:['Both choose low and earn $6m each','Both choose high and earn $10m each','One chooses low and one chooses high','There is no way to predict it'],h:'Pretend you are one firm. If your rival goes high, what pays you most? What if your rival goes low?',w:'Low pays more whatever the rival does ($14m beats $10m, and $6m beats $3m). So both go low, even though both going high would be better for them.'},
+{i:'base2',t:'base',q:'Demand meets the price axis at $20. The equilibrium price is $12 and the quantity is 100. What is consumer surplus?',o:['$400','$800','$600','$1,200'],h:'It is the triangle below demand and above the price. What is its height?',w:'½ × (20 − 12) × 100 = $400. $800 forgets the half, and $1,200 is total spending.'},
+{i:'ctl2',t:'ctl',q:'The equilibrium wage is $17 an hour. Which policy is a price floor that affects the market?',o:['A minimum wage of $20','A minimum wage of $15','A minimum wage of $17','A maximum wage of $14'],h:'A floor stops the price falling below it. Where must it sit to change anything?',w:'A floor only matters above equilibrium. At $20, more people want to work than firms will hire. $15 and $17 change nothing, and a maximum is a ceiling.'},
+{i:'eq1',t:'eq',q:'A market is allocatively efficient. What does this tell you about how income is shared?',o:['Nothing: it can be efficient and still very unequal','Income must be shared equally','Everyone can afford the good','The government has already redistributed income'],h:'Efficiency and equity are two different ideas. Which one is about fairness?',w:'Efficiency means social surplus is as large as possible. It says nothing about who gets it. Fairness is equity, and markets don\'t guarantee it.'},
+{i:'pub2',t:'pub',q:'Why won\'t private firms usually provide street lighting?',o:['People can benefit without paying, so there is little revenue','One person using the light leaves less for others','Street lighting has no benefit to society','The government has banned private lighting'],h:'Could you be stopped from using a street light if you didn\'t pay?',w:'It is non-excludable, so people free ride and firms can\'t charge for it. The light is also non-rivalrous, which rules out the second reason.'},
+{i:'mc2',t:'mc',q:'What separates monopolistic competition from perfect competition?',o:['Firms sell differentiated products','There are many firms','Entry is easy in the long run','Firms make normal profit in the long run'],h:'Three of these are true of both. Which one gives a café some control over its price?',w:'Both have many firms, easy entry and long-run normal profit. Only differentiated products give a firm its own downward-sloping demand curve.'}];
+const by=Object.fromEntries(Q.map(q=>[q.i,q]));
+const start=new Date(2026,11,29), D=n=>new Date(2026,11,29+n);
+const key=n=>{const d=D(n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmt=(n,o)=>D(n).toLocaleDateString('en-CA',o);
+const now=()=>{const d=new Date();return Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-start)/864e5)};
+const cl=n=>Math.max(0,Math.min(27,n));
+const order=q=>{let s=0;for(const c of q.i)s=s*31+c.charCodeAt(0)>>>0;const a=[0,1,2,3];for(let i=3;i;i--){s=s*1103515245+12345>>>0;const j=(s>>>16)%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+// progress: days[date]={done}, ans[id]={p:pick,c:confidence 2 sure 1 unsure 0 guess,r:[retry picks]}
+let days={},ans={},ready=false,db=null;
+const seen=claude_state();
+const ui={sel:null,at:null,pick:null,conf:null,open:null,run:false,clock:1200,...seen,on:false};
+function claude_state(){return window.claude?.hot?.data?.ui||{}}
+window.claude?.hot?.snapshot?.(()=>({ui}));
+const say=t=>{$('msg').textContent=t};
+const chain={};
+function save(col,id,data){
+ (col==='days'?days:ans)[id]=data;
+ if(!db){try{localStorage.setItem('econ-exam',JSON.stringify({days,ans}))}catch{}return}
+ const k=col+'/'+id,go=()=>db.doc(k).set(data);
+ say('Saving…');
+ chain[k]=(chain[k]||Promise.resolve()).then(go).catch(()=>new Promise(r=>setTimeout(r,800)).then(go)).then(()=>say('Progress saved'),()=>say('That didn\'t save. Check your connection, or ask the owner for Editor access.'));
+}
+const done=q=>ans[q.i]&&ans[q.i].p!=null;
+const nxt=()=>{const i=Q.findIndex(q=>!done(q));return i<0?Q.length:i};
+function map(){
+ const t=now();let h='';
+ ['--red','--blue','--amber','--green'].forEach((c,w)=>{h+=`<div class="wk" style="--c:var(${c})">`;
+ for(let i=0;i<7;i++){const n=w*7+i,wd=D(n).getDay(),d=days[key(n)]?.done;
+ h+=`<button class="st${wd%6?'':' e'}${d?' d':''}${n===ui.sel?' s':''}${n===t?' t':''}" data-n="${n}" aria-label="${fmt(n,{weekday:'long',month:'long',day:'numeric'})}: ${P[n][0]}${d?', done':''}"${n===ui.sel?' aria-current="true"':''}><i>${d?'✓':D(n).getDate()}</i><span>${fmt(n,{weekday:'short'}).replace('.','')}</span></button>`}
+ h+='</div>'});
+ $('map').innerHTML=h+'<small class="m">Tap a stop to see that day. Square stops are weekends.</small>';
+ const left=27-t;$('ttl').textContent=left>1?left+' days to the exam':left===1?'Exam tomorrow':left===0?'Exam today':'Exam finished';
+}
+function day(){
+ const n=ui.sel,[a,b,c,m]=P[n],t=now(),d=days[key(n)]?.done;
+ const miss=[];for(let i=0;i<Math.min(t,27);i++)if(!days[key(i)]?.done)miss.push(i);
+ let h=`<p class="tag">${n===t?'Today':fmt(n,{weekday:'long'})}, ${fmt(n,{month:'long',day:'numeric'})} · ${m} min</p><h3>${a}</h3><p><b>${b}.</b> ${c}</p>`;
+ if(n===0)h+=`<p id="clock">${tm()}</p><div class="row" style="margin-bottom:12px"><button id="tgo">${ui.on?'Pause timer':'Start 20-minute timer'}</button><button id="trs">Reset</button></div>`;
+ h+='<div class="row">';
+ if(n===1)h+=`<button class="go" id="jump">Go to the questions</button>`;
+ h+=`<button id="dn" class="${n===1?'':'go'}"${ready?'':' disabled'}>${d?'Undo done':'Mark done'}</button>`;
+ if(n!==cl(t))h+='<button id="td">Back to today</button>';
+ h+='</div>';
+ if(miss.length)h+=`<p style="margin:16px 0 0"><b>Not done yet:</b> ${miss.map(i=>fmt(i,{month:'short',day:'numeric'})).join(', ')}. Don't double up. ${miss.length>1?'Do 5 old questions a day until Sunday, then we cut something.':'It moves to Sunday.'}</p>`;
+ $('day').innerHTML=h;
+}
+const tm=()=>Math.floor(ui.clock/60)+':'+String(ui.clock%60).padStart(2,'0')+(ui.clock?` · Unit ${Math.min(4,Math.floor((1200-ui.clock)/300)+1)}`:' · stop here');
+setInterval(()=>{if(!ui.on)return;ui.clock=Math.max(0,ui.clock-1);if(!ui.clock)ui.on=false;const c=$('clock');if(c)c.textContent=tm();if(!ui.on)day()},1000);
+function quiz(){
+ const n=nxt(),i=ui.at??n;let h='';
+ if(i>=Q.length){const r=Q.filter(q=>ans[q.i].p===0).length,s=Q.filter(q=>ans[q.i].p!==0&&ans[q.i].c===2).length;
+  h=`<p class="big">${r} / 30</p><p>Diagnostic finished, with <b>${s} sure but wrong</b>. Tell me in the chat and I'll reorder your plan from these results.</p>`}
+ else if(!ui.run){h=`<p>30 mixed questions, about 30 minutes, calculator allowed. You won't see answers until the end, so later questions stay fair. Pick an answer, then say how sure you are.</p><button class="go" id="run"${ready?'':' disabled'}>${n?'Continue at question '+(n+1):'Start question 1'}</button>`}
+ else{const q=Q[i];h=`<div class="prog"><b style="width:${i/Q.length*100}%"></b></div><p class="m">Question ${i+1} of 30</p><h3>${q.q}</h3>`+
+  order(q).map(o=>`<button class="op${ui.pick===o?' on':''}" data-o="${o}" aria-pressed="${ui.pick===o}">${q.o[o]}</button>`).join('')+
+  `<p style="margin:16px 0 8px"><b>How sure are you?</b> ${ui.pick==null?'<span class="m">Pick an answer first.</span>':'<span class="m">This saves your answer.</span>'}</p><div class="row">`+['Guess','Unsure','Sure'].map((x,c)=>`<button data-c="${c}"${ui.pick==null?' disabled':''}>${x}</button>`).join('')+(i?'<button id="bk">Back</button>':'')+'</div>'}
+ $('q').innerHTML=h;
+}
+function topics(){
+ const fin=nxt()>=Q.length,r=Object.keys(T).map(t=>{const a=Q.filter(q=>q.t===t),g=a.filter(q=>done(q));return{t,n:a.length,k:g.length,r:g.filter(q=>ans[q.i].p===0).length}});
+ if(fin)r.sort((a,b)=>a.r/a.n-b.r/b.n||b.n-a.n);
+ $('tnote').textContent=fin?'Weakest first, from your first tries. With only 1 or 2 questions each, treat these as a rough guide.':'Scores appear when you finish the diagnostic.';
+ $('top').innerHTML=r.map(x=>{const p=x.r/x.n*100;return`<div class="bar"><span>${T[x.t]}</span><div class="tr">${fin?`<b style="width:${Math.max(p,4)}%;background:var(${p>=80?'--green':p>=50?'--amber':'--red'})"></b>`:''}</div><span class="${fin?'':'m'}">${fin?x.r+' of '+x.n:'Not tested'}</span></div>`}).join('');
+}
+function misses(){
+ const fin=nxt()>=Q.length,w=fin?Q.filter(q=>ans[q.i].p!==0):[];
+ const item=q=>{const a=ans[q.i],r=a.r||[],fix=r.includes(0),end=fix||r.length>1,op=ui.open===q.i;
+  let h=`<div class="miss"><p class="m"><small>${T[q.t]} · ${fix?'fixed':end?'review again':r.length?'1 try left':'2 tries'}</small></p><p><b>${q.q}</b></p>`;
+  if(!op)return h+`<button data-x="${q.i}">${end?'See why':'Try again'}</button></div>`;
+  h+=end?`<p>${q.w}</p>`:`<p><b>Hint:</b> ${q.h}</p>`;
+  h+=order(q).map(o=>`<button class="op${end&&o===0?' ok':''}${o===a.p||r.includes(o)&&o?' no':''}" data-r="${o}"${end||o===a.p||r.includes(o)?' disabled':''}>${q.o[o]}</button>`).join('');
+  return h+'<button data-x="">Close</button></div>'};
+ const f=(id,l,e)=>$(id).innerHTML=l.length?l.map(item).join(''):`<p class="m">${fin?e:'This fills in when you finish the diagnostic.'}</p>`;
+ f('sbw',w.filter(q=>ans[q.i].c===2),'None. When you felt sure, you were right.');
+ f('oth',w.filter(q=>ans[q.i].c!==2),'None.');
+}
+function all(){if(ui.sel==null)ui.sel=cl(now());map();day();quiz();topics();misses()}
+const top_=e=>{e.scrollIntoView({block:'start'})};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;const s=b.dataset;
+ if(s.n){ui.sel=+s.n;map();day();document.querySelector(`[data-n="${s.n}"]`).focus()}
+ else if(b.id==='td'){ui.sel=cl(now());map();day()}
+ else if(b.id==='dn'){const k=key(ui.sel);save('days',k,{done:!days[k]?.done,at:new Date().toISOString()});map();day()}
+ else if(b.id==='tgo'){if(!ui.clock)ui.clock=1200;ui.on=!ui.on;day()}
+ else if(b.id==='trs'){ui.on=false;ui.clock=1200;day()}
+ else if(b.id==='jump')top_($('quiz'));
+ else if(b.id==='run'){ui.run=true;quiz()}
+ else if(s.o){ui.pick=+s.o;quiz();document.querySelector(`[data-o="${s.o}"]`).focus()}
+ else if(s.c){const i=ui.at??nxt();save('ans',Q[i].i,{p:ui.pick,c:+s.c,r:[],at:new Date().toISOString()});ui.at=null;ui.pick=null;all();top_($('quiz'))}
+ else if(b.id==='bk'){const i=(ui.at??nxt())-1;ui.at=i;ui.pick=ans[Q[i].i].p;quiz()}
+ else if(b.id==='cp'){const c=pack();navigator.clipboard.writeText(c).then(()=>{$('mv').textContent='Copied. Paste it on your other device.'},()=>{$('code').value=c;$('code').select();$('mv').textContent='Copy the selected code below.'})}
+ else if(b.id==='ld')load($('code').value.trim());
+ else if(s.x!=null){ui.open=s.x||null;misses()}
+ else if(s.r){const q=by[ui.open],a=ans[q.i];save('ans',q.i,{...a,r:[...(a.r||[]),+s.r]});misses()}
+});
+const num=x=>Number.isInteger(x)&&x>=0&&x<4?x:null;
+const clean=d=>({p:num(d.p),c:num(d.c)??0,r:Array.isArray(d.r)?d.r.map(num).filter(x=>x!=null):[],at:String(d.at||'')});
+// progress code: "ECON1:" + base64 of {days,ans}; loading keeps the newer copy of each item
+const pack=()=>'ECON1:'+btoa(JSON.stringify({days,ans}));
+function load(t){let d;try{if(!t.startsWith('ECON1:'))throw 0;d=JSON.parse(atob(t.slice(6)))}catch{$('mv').textContent='That code isn\'t complete. Copy it again and paste the whole thing.';return}
+ let n=0;const newer=(a,b)=>!b||String(a.at||'')>String(b.at||'');
+ for(const k in d.days||{})if(/^\d{4}-\d\d-\d\d$/.test(k)&&newer(d.days[k],days[k])){save('days',k,{done:d.days[k].done===true,at:String(d.days[k].at||'')});n++}
+ for(const k in d.ans||{})if(by[k]){const a=clean(d.ans[k]);if(a.p!=null&&(newer(a,ans[k])||a.at===ans[k].at&&a.r.length>(ans[k].r||[]).length)){save('ans',k,a);n++}}
+ $('code').value='';all();$('mv').textContent=n?'Loaded. '+n+' items updated.':'Nothing to update: this device already has the latest.'}
+all();
+(async()=>{
+ let local=()=>{try{const s=JSON.parse(localStorage.getItem('econ-exam')||'{}');days=s.days||{};ans=s.ans||{}}catch{}ready=true;$('move').hidden=false;say('Saved in this browser');all()};
+ let d=null;try{d=await window.claude?.use?.('db')}catch{}
+ if(!d)return local();
+ db=d;const got={};
+ const slow=setTimeout(()=>say('Still trying to reach your saved progress…'),10000);
+ const sub=(col,set)=>db.collection(col).onSnapshot(s=>{
+  const o={};for(const x of s.docs)o[x.id]=x.data();
+  const old=JSON.stringify(col==='days'?days:ans);set(o);
+  const first=!got[col]&&!s.metadata.fromCache;if(first)got[col]=1;
+  if(got.days&&got.ans&&!ready){ready=true;clearTimeout(slow);say('Progress saved');return all()}
+  if(JSON.stringify(col==='days'?days:ans)!==old)all();
+ },()=>{clearTimeout(slow);ready=false;say('Your saved progress can\'t be reached. Reopen the page to try again.');all()});
+ sub('days',o=>{days={};for(const k in o)days[k]={done:o[k].done===true}});
+ sub('ans',o=>{ans={};for(const k in o)if(by[k])ans[k]=clean(o[k])});
+})();
+}
+</script></body></html>
