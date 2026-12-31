@@ -49,41 +49,40 @@ textarea{width:100%;max-width:760px;font:16px Figtree,system-ui,sans-serif;paddi
 <section><h2>Sure but wrong</h2><p class="m">Fix these first. You felt certain, so you wouldn't have gone back to check them.</p><div id="sbw"></div></section>
 <section><h2>Other misses</h2><div id="oth"></div></section>
 <section id="move" hidden><h2>Move your progress</h2><p>Your progress saves by itself in this browser. To use another device or browser, copy your code here, then paste it there. Paste it in the chat too if you want your plan reordered.</p><div class="row"><button class="go" id="cp">Copy my progress</button></div><p style="margin:18px 0 6px"><label for="code"><b>Load progress from another device</b></label></p><textarea id="code" rows="3" spellcheck="false" placeholder="Paste your code"></textarea><div class="row" style="margin-top:10px"><button id="ld">Load progress</button></div><p id="mv" role="status" style="margin-top:10px"></p></section>
-<section><h2>Is it working?</h2><p>On Sundays you answer new questions on topics you haven't seen for about a week.</p><p><b>80% or more:</b> the spacing is working.<br><b>60 to 79%:</b> that topic comes back sooner.<br><b>Under 60%:</b> it gets taught again a different way.</p><p class="m">If you miss one day, don't double up: do the next day as normal and the missed topic moves to Sunday. If you miss two or more, do only 5 old questions a day until Sunday.</p></section>
+<section><h2>Is it working?</h2><p>Each weekend you answer new questions on topics you haven't seen for about a week.</p><p><b>80% or more:</b> the spacing is working.<br><b>60 to 79%:</b> that topic comes back sooner.<br><b>Under 60%:</b> it gets taught again a different way.</p><p class="m">If you miss a day, the plan moves forward by itself. Never do two days at once.</p></section>
 </div>
 <script>
 {
 const $=i=>document.getElementById(i);
 const T={ds:'Demand, supply, equilibrium',base:'Scarcity, possibilities curve, surplus',ped:'Price elasticity and revenue',els:'Income and supply elasticity',tax:'Taxes and subsidies',ctl:'Price controls, regulation',neg:'Negative externalities',pos:'Positive externalities',pub:'Common pool and public goods',info:'Asymmetric information',pc:'Costs, profit, perfect competition',mon:'Monopoly, natural monopoly',oli:'Oligopoly, collusion',mc:'Monopolistic competition',beh:'Chapter 6: rational behaviour',eq:'Chapter 15: equity'};
-// Plan: [topic, method, what to do, minutes]
-const P=[
-['Day off','Nothing to catch up','The plan now starts on December 31.',0],
-['Day off','Nothing to catch up','The plan now starts on December 31.',0],
-['Fresh start: all 4 units','Diagnostic','Answer the 30 questions below. Mark each one sure, unsure or guess.',30],
-['Demand, supply, equilibrium','Draw from the base','Shift or movement? Work through 10 quick cases.',20],
-['Scarcity, production possibilities curve, surplus, then review','Guess first','20 minutes on the new topic, then 20 mixed questions and your misses.',60],
-['Weakest so far','Error twins','New versions of your misses, then catch up on anything you skipped.',60],
-['Price elasticity of demand, revenue','Guess first','5 calculations, then 5 "raise or cut the price?" questions.',20],
-['Income elasticity, supply elasticity, commodities','Guess first','Sort goods by elasticity, then 5 calculations.',20],
-['Indirect taxes, subsidies','Draw from the base','Draw both graphs. Find who pays and the government revenue.',25],
-['Price ceilings and floors, direct provision, regulation','Kill the wrong options','2 graphs, then 8 questions. Say why each wrong option is wrong.',20],
-['Negative externalities','Draw from the base','Draw the production and consumption graphs.',25],
-['Chapter 6 and nudges, then Units 1 to 3 and negative externalities','Mixed review','15 minutes on whether people and firms act rationally, then 30 mixed questions.',60],
-['Weakest so far','Error twins','Week 1 check on topics you have not seen for a week, then catch-up.',60],
-['Positive externalities, merit and demerit goods','Draw from the base','Draw all 4 externality graphs side by side.',20],
-['Common pool resources, public goods','Guess first','Sort goods by rivalry and excludability.',20],
-['Asymmetric information','Kill the wrong options','Adverse selection, moral hazard or principal-agent? Sort the cases.',20],
-['Costs, profit, perfect competition','Draw from the base','Draw the short-run and long-run graphs.',25],
-['Monopoly, natural monopoly','Draw from the base','Profit, welfare loss, and why the government steps in.',25],
-['Chapter 15, then everything so far','Mixed review','15 minutes on why markets do not share income equally, then 40 mixed questions.',60],
-['Everything so far','Half mock','50 questions in 40 minutes, then catch-up.',60],
-['Oligopoly, collusion, game theory','Guess first','Payoff tables and concentration ratios.',20],
-['Monopolistic competition, all 4 structures','Draw from the base','Fill in a blank comparison table from memory.',25],
-['Buffer day','Catch-up','Do missed topics. If there are none, rest.',20],
-['Units 1 to 3','Hard mix','15 questions set above exam level.',20],
-['Unit 4','Hard mix','15 questions set above exam level.',20],
-['Everything','Full mock','100 hard questions in 75 minutes. Skip anything over a minute and come back.',90],
-['Last misses only','Error twins','30 minutes, then stop and sleep.',30],
+// Plan: [topic, method, what to do, minutes, drop order when behind (1 goes first)]. A session's id is its original day.
+const W='Start with 4 old questions, no notes. ';
+const P=[0,0,
+['Diagnostic, part 1','15 questions','Answer questions 1 to 15 below, then stop. Mark each one sure, unsure or guess.',20],
+['Diagnostic, part 2','15 questions','Answer questions 16 to 30, then copy your progress and paste it in the chat.',20],
+['Demand, supply, equilibrium','Draw from the base','Draw 5 shift or movement cases, then 12 questions.',30],
+['Scarcity, production possibilities curve, surplus','Guess first','8 questions on the topic, then 10 mixed.',30],
+['Price elasticity of demand, revenue','Guess first',W+'Then 10 new ones: 5 calculations and 5 "raise or cut the price?".',20],
+['Income elasticity, supply elasticity, commodities','Guess first',W+'Then 10 new ones, half of them calculations.',20],
+['Indirect taxes, subsidies','Draw from the base',W+'Draw both graphs, then 8 questions.',20],
+['Price ceilings and floors, direct provision, regulation','Kill the wrong options',W+'Then 10 new ones. Say why each wrong option is wrong.',20],
+['Negative externalities','Draw from the base',W+'Draw the production and consumption graphs, then 8 questions.',20],
+['Chapter 6 and nudges, then mixed review','Mixed review','5 questions on whether people and firms act rationally, then 20 mixed.',30],
+['Flex day','Catch-up or rest','If you are behind, this day disappears and you are back on track. If not, rest.',0,1],
+['Positive externalities, merit and demerit goods','Draw from the base',W+'Draw both graphs, then 8 questions.',20],
+['Light review (math test week)','Mixed review','10 old questions, no notes. Nothing new.',10,2],
+['Common pool resources, public goods','Guess first','10 questions: sort goods by rivalry and excludability.',15],
+['Light review (math test week)','Mixed review','10 old questions, no notes. Nothing new.',10,2],
+['Asymmetric information, Chapter 15','Kill the wrong options',W+'Then 15 new ones: 10 on hidden information, 5 on equity.',35],
+['Costs, profit, perfect competition','Draw from the base','Draw 3 graphs, then 12 questions and 15 mixed.',60],
+['Half mock','Everything so far','50 questions in 40 minutes, then go through your misses.',60],
+['Monopoly, natural monopoly','Draw from the base',W+'Draw 3 graphs, then 12 questions.',35],
+['Oligopoly, collusion, game theory','Guess first',W+'Then 15 new ones, with payoff tables and concentration ratios.',35],
+['Monopolistic competition, all 4 structures','Draw from the base',W+'Fill in a blank comparison table, then 15 questions.',35],
+['Flex day','Catch-up or weak topics','If you are behind, this day disappears. If not, do 10 questions on your weakest topic.',20,1],
+['Hard mix','Above exam level','25 timed questions across all units.',35,3],
+['Full mock','Everything','100 hard questions in 75 minutes, then 20 minutes on your misses.',95],
+['Last misses only','Error twins','New versions of your last misses, then stop and sleep.',30],
 ['Exam day','Graphs only','Glance at your graphs for 5 minutes. Learn nothing new.',5]];
 // Diagnostic: o[0] is always the correct option; options are shuffled for display
 const Q=[
@@ -141,33 +140,50 @@ function save(col,id,data){
 }
 const done=q=>ans[q.i]&&ans[q.i].p!=null;
 const nxt=()=>{const i=Q.findIndex(q=>!done(q));return i<0?Q.length:i};
+// Which session falls on which day. Missed days push everything later; flex days absorb the push.
+function sched(){
+ const t=now(),at={},left=[];
+ for(let n=2;n<27;n++){const d=days[key(n)];
+  if(d?.done){const x=new Date(d.at),k=isNaN(x)?n:Math.round((new Date(x.getFullYear(),x.getMonth(),x.getDate())-start)/864e5);(at[k]??=[]).push(n)}else left.push(n)}
+ const first=Math.max(2,at[t]?t+1:t),off=new Set;let put,over;
+ for(let lvl=1;lvl<4;lvl++){put={};over=[];let c=first;
+  for(const n of left){if(off.has(n))continue;if(P[n][4]===1&&c>n){continue}
+   const d=Math.max(c,n);if(d>26)over.push(n);else put[d]=n;c=d+1}
+  if(!over.length)break;
+  for(const n of left)if(over.length&&P[n][4]===lvl+1){off.add(n);over.pop()}}
+ const nx=left.find(n=>Object.values(put).includes(n));
+ const nd=nx==null?0:+Object.keys(put).find(d=>put[d]===nx);
+ return{at,put,over,late:nx==null?0:nd-nx};
+}
 function map(){
- const t=now();let h='';
+ const t=now(),s=sched();let h='';
  ['--red','--blue','--amber','--green'].forEach((c,w)=>{h+=`<div class="wk" style="--c:var(${c})">`;
- for(let i=0;i<7;i++){const n=w*7+i,wd=D(n).getDay(),d=days[key(n)]?.done;
- h+=`<button class="st${wd%6?'':' e'}${d?' d':''}${n===ui.sel?' s':''}${n===t?' t':''}" data-n="${n}" aria-label="${fmt(n,{weekday:'long',month:'long',day:'numeric'})}: ${P[n][0]}${d?', done':''}"${n===ui.sel?' aria-current="true"':''}><i>${d?'✓':D(n).getDate()}</i><span>${fmt(n,{weekday:'short'}).replace('.','')}</span></button>`}
+ for(let i=0;i<7;i++){const n=w*7+i,wd=D(n).getDay(),d=!!s.at[n],x=s.at[n]?.[0]??s.put[n]??(n===27?27:null);
+ h+=`<button class="st${wd%6?'':' e'}${d?' d':''}${n===ui.sel?' s':''}${n===t?' t':''}" data-n="${n}" aria-label="${fmt(n,{weekday:'long',month:'long',day:'numeric'})}: ${x==null?'free':P[x][0]}${d?', done':''}"${n===ui.sel?' aria-current="true"':''}><i>${d?'✓':D(n).getDate()}</i><span>${fmt(n,{weekday:'short'}).replace('.','')}</span></button>`}
  h+='</div>'});
  $('map').innerHTML=h+'<small class="m">Tap a stop to see that day. Square stops are weekends.</small>';
  const left=27-t;$('ttl').textContent=left>1?left+' days to the exam':left===1?'Exam tomorrow':left===0?'Exam today':'Exam finished';
 }
 function day(){
- const n=ui.sel,[a,b,c,m]=P[n],t=now(),d=days[key(n)]?.done;
- const miss=[];for(let i=2;i<Math.min(t,27);i++)if(!days[key(i)]?.done)miss.push(i);
- let h=`<p class="tag">${n===t?'Today':fmt(n,{weekday:'long'})}, ${fmt(n,{month:'long',day:'numeric'})}${m?` · ${m} min`:''}</p><h3>${a}</h3><p><b>${b}.</b> ${c}</p>`;
- h+='<div class="row">';
- if(n===2)h+=`<button class="go" id="jump">Go to the questions</button>`;
- if(n>1)h+=`<button id="dn" class="${n===2?'':'go'}"${ready?'':' disabled'}>${d?'Undo done':'Mark done'}</button>`;
+ const n=ui.sel,t=now(),s=sched(),ids=n===27?[27]:s.at[n]||(s.put[n]!=null?[s.put[n]]:[]);
+ let h=`<p class="tag">${n===t?'Today':fmt(n,{weekday:'long'})}, ${fmt(n,{month:'long',day:'numeric'})}</p>`;
+ if(!ids.length)h+=n<t?'<h3>No session</h3><p>Nothing to make up. The plan moved forward for you.</p>':'<h3>Free day</h3><p>Nothing planned.</p>';
+ for(const x of ids){const[a,b,c,m]=P[x],d=days[key(x)]?.done;
+  h+=`<h3>${a}</h3><p><b>${b}${m?', '+m+' min':''}.</b> ${c}</p><div class="row" style="margin-bottom:12px">`;
+  if((x===2||x===3)&&!d)h+='<button class="go" id="jump">Go to the questions</button>';
+  if(x<27)h+=`<button data-d="${x}"${ready?'':' disabled'}>${d?'Undo done':'Mark done'}</button>`;
+  h+='</div>'}
  if(n!==cl(t))h+='<button id="td">Back to today</button>';
- h+='</div>';
- if(miss.length)h+=`<p style="margin:16px 0 0"><b>Not done yet:</b> ${miss.length>4?miss.length+' days':miss.map(i=>fmt(i,{month:'short',day:'numeric'})).join(', ')}. Don't double up. ${miss.length>1?'Do 5 old questions a day until Sunday, then we cut something.':'It moves to Sunday.'}</p>`;
+ if(s.over.length)h+=`<p style="margin:12px 0 0"><b>${s.over.length} session${s.over.length>1?'s don\'t':' doesn\'t'} fit before the exam.</b> Tell me in the chat and I\'ll choose what to cut.</p>`;
+ else if(s.late>0&&t>2)h+=`<p style="margin:12px 0 0"><b>The plan moved ${s.late} day${s.late>1?'s':''} later.</b> One session a day is still enough. Flex days bring you back on track.</p>`;
  $('day').innerHTML=h;
 }
 function quiz(){
  const n=nxt(),i=ui.at??n;let h='';
  if(i>=Q.length){const r=Q.filter(q=>ans[q.i].p===0).length,s=Q.filter(q=>ans[q.i].p!==0&&ans[q.i].c===2).length;
   h=`<p class="big">${r} / 30</p><p>Diagnostic finished, with <b>${s} sure but wrong</b>. Tell me in the chat and I'll reorder your plan from these results.</p>`}
- else if(!ui.run){h=`<p>30 mixed questions, about 30 minutes, calculator allowed. You won't see answers until the end, so later questions stay fair. Pick an answer, then say how sure you are.</p><button class="go" id="run"${ready?'':' disabled'}>${n?'Continue at question '+(n+1):'Start question 1'}</button>`}
- else{const q=Q[i];h=`<div class="prog"><b style="width:${i/Q.length*100}%"></b></div><p class="m">Question ${i+1} of 30</p><h3>${q.q}</h3>`+
+ else if(!ui.run){h=`<p>30 mixed questions in two sittings of 15, calculator allowed. Your place is saved. You won't see answers until the end, so later questions stay fair. Pick an answer, then say how sure you are.</p><button class="go" id="run"${ready?'':' disabled'}>${n?'Continue at question '+(n+1):'Start question 1'}</button>`}
+ else{const q=Q[i];h=`<div class="prog"><b style="width:${i/Q.length*100}%"></b></div><p class="m">Question ${i+1} of 30${i===15?'. You\'re halfway, so this is a good place to stop for today.':''}</p><h3>${q.q}</h3>`+
   order(q).map(o=>`<button class="op${ui.pick===o?' on':''}" data-o="${o}" aria-pressed="${ui.pick===o}">${q.o[o]}</button>`).join('')+
   `<p style="margin:16px 0 8px"><b>How sure are you?</b> ${ui.pick==null?'<span class="m">Pick an answer first.</span>':'<span class="m">This saves your answer.</span>'}</p><div class="row">`+['Guess','Unsure','Sure'].map((x,c)=>`<button data-c="${c}"${ui.pick==null?' disabled':''}>${x}</button>`).join('')+(i?'<button id="bk">Back</button>':'')+'</div>'}
  $('q').innerHTML=h;
@@ -196,7 +212,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;const s=b.dataset;
  if(s.n){ui.sel=+s.n;map();day();document.querySelector(`[data-n="${s.n}"]`).focus()}
  else if(b.id==='td'){ui.sel=cl(now());map();day()}
- else if(b.id==='dn'){const k=key(ui.sel);save('days',k,{done:!days[k]?.done,at:new Date().toISOString()});map();day()}
+ else if(s.d){const k=key(+s.d);save('days',k,{done:!days[k]?.done,at:new Date().toISOString()});map();day()}
  else if(b.id==='jump')top_($('quiz'));
  else if(b.id==='run'){ui.run=true;quiz()}
  else if(s.o){ui.pick=+s.o;quiz();document.querySelector(`[data-o="${s.o}"]`).focus()}
@@ -230,7 +246,7 @@ all();
   if(got.days&&got.ans&&!ready){ready=true;clearTimeout(slow);say('Progress saved');return all()}
   if(JSON.stringify(col==='days'?days:ans)!==old)all();
  },()=>{clearTimeout(slow);ready=false;say('Your saved progress can\'t be reached. Reopen the page to try again.');all()});
- sub('days',o=>{days={};for(const k in o)days[k]={done:o[k].done===true}});
+ sub('days',o=>{days={};for(const k in o)days[k]={done:o[k].done===true,at:String(o[k].at||'')}});
  sub('ans',o=>{ans={};for(const k in o)if(by[k])ans[k]=clean(o[k])});
 })();
 }
