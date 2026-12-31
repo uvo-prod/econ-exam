@@ -31,7 +31,6 @@ button:disabled{opacity:.45;cursor:default}
 .st.s{background:var(--soft)}.st.t span{font-weight:800;text-decoration:underline;text-underline-offset:3px}
 #day{background:var(--soft);padding:24px;border-radius:14px}
 .tag{font-weight:600;margin:0 0 6px}
-#clock{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
 .bar{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.6fr) 96px;gap:12px;align-items:center;padding:7px 0}
 .tr{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.tr b{display:block;height:100%;border-radius:6px}
 #q{max-width:760px}.prog{height:8px;background:var(--soft);border-radius:4px;margin:0 0 18px;overflow:hidden}.prog b{display:block;height:100%;background:var(--blue)}
@@ -58,11 +57,11 @@ const $=i=>document.getElementById(i);
 const T={ds:'Demand, supply, equilibrium',base:'Scarcity, possibilities curve, surplus',ped:'Price elasticity and revenue',els:'Income and supply elasticity',tax:'Taxes and subsidies',ctl:'Price controls, regulation',neg:'Negative externalities',pos:'Positive externalities',pub:'Common pool and public goods',info:'Asymmetric information',pc:'Costs, profit, perfect competition',mon:'Monopoly, natural monopoly',oli:'Oligopoly, collusion',mc:'Monopolistic competition',beh:'Chapter 6: rational behaviour',eq:'Chapter 15: equity'};
 // Plan: [topic, method, what to do, minutes]
 const P=[
-['All 4 units','Brain dump','5 minutes per unit, no notes: write and draw everything you remember. Then send photos in the chat.',20],
-['All 4 units','Diagnostic','Answer the 30 questions below. Mark each one sure, unsure or guess.',30],
+['Day off','Nothing to catch up','The plan now starts on December 31.',0],
+['Day off','Nothing to catch up','The plan now starts on December 31.',0],
+['Fresh start: all 4 units','Diagnostic','Answer the 30 questions below. Mark each one sure, unsure or guess.',30],
 ['Demand, supply, equilibrium','Draw from the base','Shift or movement? Work through 10 quick cases.',20],
-['Scarcity, production possibilities curve, surplus, efficiency','Guess first','Short holiday session: guess, learn, one worked example.',15],
-['Everything so far','Mixed review','20 mixed questions, then redo your misses.',60],
+['Scarcity, production possibilities curve, surplus, then review','Guess first','20 minutes on the new topic, then 20 mixed questions and your misses.',60],
 ['Weakest so far','Error twins','New versions of your misses, then catch up on anything you skipped.',60],
 ['Price elasticity of demand, revenue','Guess first','5 calculations, then 5 "raise or cut the price?" questions.',20],
 ['Income elasticity, supply elasticity, commodities','Guess first','Sort goods by elasticity, then 5 calculations.',20],
@@ -128,7 +127,7 @@ const order=q=>{let s=0;for(const c of q.i)s=s*31+c.charCodeAt(0)>>>0;const a=[0
 // progress: days[date]={done}, ans[id]={p:pick,c:confidence 2 sure 1 unsure 0 guess,r:[retry picks]}
 let days={},ans={},ready=false,db=null;
 const seen=claude_state();
-const ui={sel:null,at:null,pick:null,conf:null,open:null,run:false,clock:1200,...seen,on:false};
+const ui={sel:null,at:null,pick:null,conf:null,open:null,run:false,...seen};
 function claude_state(){return window.claude?.hot?.data?.ui||{}}
 window.claude?.hot?.snapshot?.(()=>({ui}));
 const say=t=>{$('msg').textContent=t};
@@ -153,19 +152,16 @@ function map(){
 }
 function day(){
  const n=ui.sel,[a,b,c,m]=P[n],t=now(),d=days[key(n)]?.done;
- const miss=[];for(let i=0;i<Math.min(t,27);i++)if(!days[key(i)]?.done)miss.push(i);
- let h=`<p class="tag">${n===t?'Today':fmt(n,{weekday:'long'})}, ${fmt(n,{month:'long',day:'numeric'})} · ${m} min</p><h3>${a}</h3><p><b>${b}.</b> ${c}</p>`;
- if(n===0)h+=`<p id="clock">${tm()}</p><div class="row" style="margin-bottom:12px"><button id="tgo">${ui.on?'Pause timer':'Start 20-minute timer'}</button><button id="trs">Reset</button></div>`;
+ const miss=[];for(let i=2;i<Math.min(t,27);i++)if(!days[key(i)]?.done)miss.push(i);
+ let h=`<p class="tag">${n===t?'Today':fmt(n,{weekday:'long'})}, ${fmt(n,{month:'long',day:'numeric'})}${m?` · ${m} min`:''}</p><h3>${a}</h3><p><b>${b}.</b> ${c}</p>`;
  h+='<div class="row">';
- if(n===1)h+=`<button class="go" id="jump">Go to the questions</button>`;
- h+=`<button id="dn" class="${n===1?'':'go'}"${ready?'':' disabled'}>${d?'Undo done':'Mark done'}</button>`;
+ if(n===2)h+=`<button class="go" id="jump">Go to the questions</button>`;
+ if(n>1)h+=`<button id="dn" class="${n===2?'':'go'}"${ready?'':' disabled'}>${d?'Undo done':'Mark done'}</button>`;
  if(n!==cl(t))h+='<button id="td">Back to today</button>';
  h+='</div>';
- if(miss.length)h+=`<p style="margin:16px 0 0"><b>Not done yet:</b> ${miss.map(i=>fmt(i,{month:'short',day:'numeric'})).join(', ')}. Don't double up. ${miss.length>1?'Do 5 old questions a day until Sunday, then we cut something.':'It moves to Sunday.'}</p>`;
+ if(miss.length)h+=`<p style="margin:16px 0 0"><b>Not done yet:</b> ${miss.length>4?miss.length+' days':miss.map(i=>fmt(i,{month:'short',day:'numeric'})).join(', ')}. Don't double up. ${miss.length>1?'Do 5 old questions a day until Sunday, then we cut something.':'It moves to Sunday.'}</p>`;
  $('day').innerHTML=h;
 }
-const tm=()=>Math.floor(ui.clock/60)+':'+String(ui.clock%60).padStart(2,'0')+(ui.clock?` · Unit ${Math.min(4,Math.floor((1200-ui.clock)/300)+1)}`:' · stop here');
-setInterval(()=>{if(!ui.on)return;ui.clock=Math.max(0,ui.clock-1);if(!ui.clock)ui.on=false;const c=$('clock');if(c)c.textContent=tm();if(!ui.on)day()},1000);
 function quiz(){
  const n=nxt(),i=ui.at??n;let h='';
  if(i>=Q.length){const r=Q.filter(q=>ans[q.i].p===0).length,s=Q.filter(q=>ans[q.i].p!==0&&ans[q.i].c===2).length;
@@ -201,8 +197,6 @@ document.addEventListener('click',e=>{
  if(s.n){ui.sel=+s.n;map();day();document.querySelector(`[data-n="${s.n}"]`).focus()}
  else if(b.id==='td'){ui.sel=cl(now());map();day()}
  else if(b.id==='dn'){const k=key(ui.sel);save('days',k,{done:!days[k]?.done,at:new Date().toISOString()});map();day()}
- else if(b.id==='tgo'){if(!ui.clock)ui.clock=1200;ui.on=!ui.on;day()}
- else if(b.id==='trs'){ui.on=false;ui.clock=1200;day()}
  else if(b.id==='jump')top_($('quiz'));
  else if(b.id==='run'){ui.run=true;quiz()}
  else if(s.o){ui.pick=+s.o;quiz();document.querySelector(`[data-o="${s.o}"]`).focus()}
